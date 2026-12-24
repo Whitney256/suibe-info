@@ -1,127 +1,43 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b2a">
 <title>SUIBE 隐形信息日报</title>
-<style>
-:root{--bg:#F7F6F2;--card:#FFFFFF;--ink:#1E2A2A;--sub:#5C6B6B;--line:#E7E4DC;--accent:#1B4D3E;--gold:#A9874E;}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;font-size:15px;padding-bottom:64px}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px}
-header{background:linear-gradient(135deg,#163F33,#1F5B49);color:#fff;padding:28px 16px 22px}
-header .inner{max-width:760px;margin:0 auto}
-.kicker{font-size:12px;letter-spacing:2px;color:#BFD8CE;margin-bottom:6px}
-header h1{margin:0;font-size:24px;font-weight:650;letter-spacing:.5px}
-header .desc{margin:8px 0 0;font-size:13px;color:#D5E6DF}
-.status{display:inline-block;margin-top:12px;font-size:11.5px;color:#CFE3DA;background:rgba(255,255,255,.12);padding:4px 11px;border-radius:20px}
-.status.warn{background:rgba(255,214,140,.18);color:#FFE7B8}
-.bar{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 0}
-.nav{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}
-.nav::-webkit-scrollbar{display:none}
-.pill{flex:0 0 auto;text-decoration:none;font-size:12.5px;color:var(--accent);background:var(--card);border:1px solid var(--line);padding:6px 13px;border-radius:20px;white-space:nowrap}
-.pill.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-main{padding-top:10px}
-.report{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.03)}
-.report .date{font-size:12px;color:var(--gold);font-weight:600;letter-spacing:.5px}
-.report h2{font-size:19px;margin:4px 0 12px;color:#143A2E}
-.report h3{font-size:15.5px;margin:18px 0 8px;color:var(--accent);padding-left:10px;border-left:3px solid var(--accent)}
-.report p{margin:8px 0}
-.report ul,.report ol{margin:8px 0;padding-left:22px}
-.report li{margin:6px 0}
-.report strong{color:#143A2E}
-.report a{color:#1B6B57;text-decoration:none;border-bottom:1px solid #BFD8CE;word-break:break-all}
-.note{background:#FBF4E6;border:1px solid #E8D2A6;border-radius:10px;padding:11px 14px;margin:12px 0;font-size:13.5px;color:#5B4520}
-.empty{text-align:center;color:var(--sub);padding:40px 20px}
-.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:6px}
-@keyframes spin{to{transform:rotate(360deg)}}
-footer{text-align:center;font-size:12px;color:var(--sub);margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
-</style>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header><div class="inner">
-<div class="kicker">SUIBE · 每日情报</div>
-<h1>上经贸大「隐形信息」日报</h1>
-<p class="desc">校企合作 · 实习就业 · 留学交流 —— 每天自动更新，手机随时看</p>
-<span class="status" id="status"><span class="spinner"></span>正在读取最新日报…</span>
-</div></header>
-<div class="bar"><div class="wrap"><nav class="nav" id="nav"></nav></div></div>
-<main class="wrap" id="content">
-  <div class="empty"><span class="spinner"></span>加载中…</div>
-</main>
-<footer>数据来自学校官网等公开渠道 · 标「待核实」的请以学院/当年宣讲为准</footer>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🎓</span>
+    <div>
+      <h1>SUIBE 隐形信息日报</h1>
+      <p class="brand-sub">校企合作 · 实习就业 · 留学交流</p>
+    </div>
+  </div>
+</header>
 
-<script>
-const SB_URL = "https://dccmyqggsafanvaasdwz.supabase.co";
-const SB_KEY = "sb_publishable_weBe3-c5FKwLNSs4iBpDFA_eOPFxtgc";
-const TABLE = "suibe_daily";
+<main id="app"></main>
 
-// 初始兜底内容（云端数据未就绪时显示，避免白屏）
-const FALLBACK = [
-  {
-    report_date: "2026-12-24",
-    title: "SUIBE 隐形信息日报 · 2026-12-24",
-    content: "### 校企合作\n今日无实质新增。\n\n### 实习就业\n- **工商管理学院深化产教融合工作推进会暨 2027 届毕业生推介会**\n  - 时间：2026-12-26 13:00-16:30，地点：综合楼 421；主讲/嘉宾：青岛信息技术（上海）股份有限公司钱丽，内容为产教融合推进与 2027 届毕业生推介。\n  - 官网正文仅显示标题，未披露具体岗位、薪资/补贴、实习转正安排及面向专业范围；对投资学本科生的直接适配度尚不能确认，仅作校内推介活动线索。\n  - 来源：https://www.suibe.edu.cn/2026/1224/c24158a205746/page.htm\n\n### 留学交流\n今日无实质新增。"
-  }
-];
+<nav class="tabbar">
+  <button class="tab active" data-view="home"><span>📰</span>今日情报</button>
+  <button class="tab" data-view="market"><span>📌</span>信息速览</button>
+  <button class="tab" data-view="kb"><span>🧠</span>知识卡</button>
+  <button class="tab" data-view="chat"><span>🤖</span>小贸</button>
+</nav>
 
-function md(s){
-  s = (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
-  s = s.replace(/(https?:\/\/[^\s<)]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
-  s = s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
-  const lines = s.split("\n"), out = [];
-  let inUl = false;
-  const closeUl = ()=>{ if(inUl){ out.push("</ul>"); inUl=false; } };
-  for(let line of lines){
-    const t = line.trim();
-    if(/^###\s+/.test(t)){ closeUl(); out.push("<h3>"+t.replace(/^###\s+/,"")+"</h3>"); }
-    else if(/^##\s+/.test(t)){ closeUl(); out.push("<h3>"+t.replace(/^##\s+/,"")+"</h3>"); }
-    else if(/^[-*]\s+/.test(t)){ if(!inUl){ out.push("<ul>"); inUl=true; } out.push("<li>"+t.replace(/^[-*]\s+/,"")+"</li>"); }
-    else if(t===""){ closeUl(); }
-    else { closeUl(); out.push("<p>"+t+"</p>"); }
-  }
-  closeUl();
-  return out.join("\n");
-}
+<div id="modal" class="modal hidden">
+  <div class="modal-mask"></div>
+  <div class="modal-body">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
 
-function render(rows, fromCloud){
-  const status = document.getElementById("status");
-  const content = document.getElementById("content");
-  const nav = document.getElementById("nav");
-  const latest = rows[0] ? rows[0].report_date : "—";
-  status.className = "status" + (fromCloud ? "" : " warn");
-  status.textContent = fromCloud ? "已连接云端 · 最近更新 " + latest : "显示离线示例 · 云端数据尚未接入";
-
-  if(!rows.length){
-    content.innerHTML = '<div class="empty">还没有日报，云端任务首次运行后会自动出现在这里。</div>';
-    nav.innerHTML = "";
-    return;
-  }
-  content.innerHTML = rows.map((r,i)=>
-    '<article class="report" id="r'+i+'"><div class="date">'+ (r.report_date||"") +'</div>'+
-    '<h2>'+(r.title||"SUIBE 隐形信息日报")+'</h2>'+ md(r.content) +'</article>'
-  ).join("");
-  nav.innerHTML = rows.map((r,i)=>'<a class="pill'+(i===0?' active':'')+'" href="#r'+i+'">'+(r.report_date||"日报")+'</a>').join("");
-  document.querySelectorAll(".pill").forEach(p=>p.addEventListener("click",()=>{
-    document.querySelectorAll(".pill").forEach(x=>x.classList.remove("active"));
-    p.classList.add("active");
-  }));
-}
-
-async function load(){
-  if(!SB_URL || !SB_KEY || SB_URL.startsWith("__")){ render(FALLBACK,false); return; }
-  const url = SB_URL + "/rest/v1/" + TABLE + "?select=report_date,title,content&order=report_date.desc&limit=30";
-  try{
-    const res = await fetch(url,{headers:{apikey:SB_KEY,"Authorization":"Bearer "+SB_KEY}});
-    if(!res.ok) throw new Error("HTTP "+res.status);
-    const rows = await res.json();
-    if(Array.isArray(rows) && rows.length) render(rows,true);
-    else render(FALLBACK,false);
-  }catch(e){ render(FALLBACK,false); }
-}
-load();
-</script>
+<script src="js/data-news.js"></script>
+<script src="js/data-kb.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
