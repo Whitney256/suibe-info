@@ -43,7 +43,7 @@
 
   /* ── 测验 ── */
   function quizHTML() {
-    var html = '<section class="card"><h2>✏️ 今日随堂测</h2>';
+    var html = '<section class="card"><h2>✏️ 今日小测</h2>';
     QUIZ.forEach(function (q, qi) {
       html += '<div class="quiz-item" data-qi="' + qi + '">' +
         '<div class="q-text">' + (qi + 1) + ". " + esc(q.q) + "</div>";
@@ -76,7 +76,7 @@
 
   /* ── 视图：行情 ── */
   function viewMarket() {
-    var html = '<h2 style="font-size:15px;margin:4px 2px 12px">📈 ' + esc(ISSUE.date) + " 行情快照</h2>";
+    var html = '<h2 style="font-size:15px;margin:4px 2px 12px">📈 ' + esc(ISSUE.date) + " 信息速览</h2>";
     html += '<div class="tiles">';
     TILES.forEach(function (t) {
       html += '<div class="tile ' + dirCls(t.dir) + '">' +

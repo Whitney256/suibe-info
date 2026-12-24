@@ -90,6 +90,10 @@ button { font-family: inherit; border: none; background: none; cursor: pointer; 
 .t-ashare { background: #0a9e5c; }
 .t-gold { background: #d4a017; }
 .t-bond { background: #6c5ce7; }
+.t-school { background: #0d5fd9; }
+.t-job { background: #0a9e5c; }
+.t-abroad { background: #b8860b; }
+.t-kpmg { background: #c0392b; }
 .min-badge { font-size: 10.5px; color: var(--gold); }
 .news-item .n-time { margin-left: auto; font-size: 10.5px; color: var(--ink3); }
 .news-item h3 { font-size: 15.5px; line-height: 1.45; margin-bottom: 6px; }
